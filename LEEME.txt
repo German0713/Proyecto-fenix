@@ -1,0 +1,46 @@
+CATÁLOGO DE BODEGA CON QR - PROYECTO FÉNIX
+==========================================
+
+QUÉ INCLUYE
+- catalogo.html .............. La página: ficha de producto, estantes, guía de inicio y generador de etiquetas QR.
+- catalogo_plantilla.xlsx .... Tu base de datos (hojas "Productos" y "Guia de inicio"). Las filas amarillas son ejemplos.
+- productos.csv / guia.csv ... Los mismos datos de ejemplo en formato que lee la página.
+
+CÓMO FUNCIONA
+Cada QR guarda solo la dirección de la página + el código (ej. ...catalogo.html?c=MAT-0001).
+Si cambias el proveedor, la foto o cualquier dato, el QR pegado en la bodega sigue sirviendo.
+- QR de producto  -> ficha completa con foto.
+- QR de estante   -> lista de todo lo que hay en ese estante.
+
+PASO 1. LLENA EL CATÁLOGO
+Abre catalogo_plantilla.xlsx, borra las filas de ejemplo y escribe tus productos.
+- El Código es único y nunca cambia (ej. MAT-0001).
+- La Ubicación va como ZONA-ESTANTE-NIVEL (ej. A-03-2). El estante es "A-03".
+- No cambies el orden ni los títulos de las columnas.
+- Foto: enlace de Google Drive (compartido con "cualquiera con el enlace") o el nombre de archivo
+  de una carpeta "fotos" junto a la página (ej. fotos/MAT-0001.jpg). Si la columna está vacía,
+  la página busca fotos/CODIGO.jpg.
+
+PASO 2. PUBLICA LA PÁGINA (para que todo el equipo la abra desde el celular)
+Necesitas un alojamiento web gratuito para páginas estáticas (por ejemplo Netlify, GitHub Pages
+o Cloudflare Pages). Sube catalogo.html, productos.csv, guia.csv y la carpeta fotos.
+Te darán un enlace público. Para actualizar datos, vuelve a subir productos.csv.
+(En Excel: Guardar como > CSV UTF-8, hoja "Productos" -> productos.csv; hoja "Guia de inicio" -> guia.csv.)
+
+OPCIÓN MEJOR: que el equipo edite desde Google Sheets
+1. Sube catalogo_plantilla.xlsx a Google Drive y ábrelo con Google Sheets.
+2. Archivo > Compartir > Publicar en la web. Elige la hoja "Productos" y formato CSV. Copia el enlace.
+3. Repite para la hoja "Guia de inicio".
+4. Abre catalogo.html con el Bloc de notas y pega los enlaces en PRODUCTOS_URL y GUIA_URL (arriba, en CONFIGURACIÓN).
+5. Vuelve a subir catalogo.html. Desde ahí, todo cambio en la hoja se ve en las fichas.
+
+PASO 3. IMPRIME LAS ETIQUETAS
+Abre tu página publicada con ?etiquetas al final (ej. https://tu-enlace/catalogo.html?etiquetas).
+Elige "Productos" o "Estantes", filtra por estante y pulsa Imprimir / guardar PDF.
+Hoja A4, 3 columnas, etiquetas de 6,3 x 4,2 cm. Usa papel adhesivo y cubre con cinta transparente.
+
+IMPORTANTE
+- Cualquier persona con el enlace puede ver el catálogo (incluido el contacto de proveedores).
+  No pongas precios, costos ni datos que no quieras que se compartan.
+- Antes de imprimir todo, haz una prueba: imprime 3 etiquetas y escanéalas con el celular.
+- Los datos que trae el archivo son de ejemplo: si la página no encuentra tu hoja, muestra un aviso amarillo.

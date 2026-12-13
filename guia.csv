@@ -1,0 +1,7 @@
+Orden,Titulo,Texto
+1,Conoce la bodega,"La bodega se divide en zonas (A, B, C...). Cada estante tiene un código QR: escanéalo con la cámara del celular y verás todo lo que hay en ese estante."
+2,Identifica cualquier producto,"Cada producto tiene un QR. Al escanearlo ves su nombre, foto, quién lo vende, para qué sirve y cómo guardarlo. Si tienes dudas, lee 'Qué se hace con él'."
+3,Recibir mercancía,"Compara lo que llega con la orden de compra. Cuenta las unidades, revisa daños y toma fotos si hay novedades. Pega el QR del producto y guárdalo en su ubicación."
+4,Despachar mercancía,"Alista el pedido, escanea cada producto para confirmar que es el correcto, empácalo y toma una foto antes de cargar. Entrega al transportador y registra la salida."
+5,Si falta algo o no está en el catálogo,No muevas ni inventes registros. Avisa al coordinador de inventarios para que lo agregue al catálogo.
+6,A quién llamar,Coordinador de inventarios: (escribe aquí nombre y teléfono). Gerencia: (escribe aquí nombre y teléfono).

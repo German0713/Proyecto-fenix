@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catálogo de bodega</title>
+<style>
+:root{--azul:#1F3A5F;--azul2:#2d5486;--ambar:#E8A33D;--fondo:#f2f4f7;--texto:#1b2430;--gris:#5b6675;--borde:#dfe3e9}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--fondo);color:var(--texto);font-size:16px;line-height:1.45}
+a{color:var(--azul2)}
+header.top{background:var(--azul);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+header.top a{color:#fff;text-decoration:none}
+header.top .brand{font-weight:700;font-size:18px;flex:1}
+header.top .nav a{margin-left:14px;font-size:14px;opacity:.9}
+main{max-width:760px;margin:0 auto;padding:14px}
+.banner{background:#fff3cd;border:1px solid #f0d98a;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.card{background:#fff;border:1px solid var(--borde);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.card h3{margin:0 0 4px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--gris)}
+.card p{margin:0;white-space:pre-wrap}
+.photo{width:100%;aspect-ratio:4/3;object-fit:cover;background:#e7ebf0;border-radius:14px;display:block;margin-bottom:12px}
+.photo-ph{width:100%;aspect-ratio:4/3;background:#e7ebf0;border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;color:#9aa5b4;font-size:14px;flex-direction:column;gap:6px}
+h1{font-size:24px;margin:4px 0 8px;line-height:1.2}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{display:inline-block;background:#e3eaf4;color:var(--azul);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600;text-decoration:none}
+.chip.code{background:var(--azul);color:#fff}
+.chip.loc{background:#fde9c7;color:#7a4b00}
+.alert{background:#fdecea;border-color:#f3b9b2}
+.btn{display:inline-block;background:var(--azul);color:#fff;text-decoration:none;border:0;border-radius:10px;padding:11px 16px;font-size:15px;font-weight:600;cursor:pointer;margin:0 8px 8px 0}
+.btn.sec{background:#fff;color:var(--azul);border:1px solid var(--azul)}
+input[type=search],input[type=text],select{width:100%;padding:12px 14px;border:1px solid var(--borde);border-radius:10px;font-size:16px;background:#fff}
+.row{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--borde);border-radius:12px;padding:10px;margin-bottom:8px;text-decoration:none;color:inherit}
+.row img,.row .th{width:64px;height:64px;border-radius:10px;object-fit:cover;background:#e7ebf0;flex:none}
+.row b{display:block}.row small{color:var(--gris)}
+.step{display:flex;gap:12px}.step .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--ambar);color:#1b2430;font-weight:700;display:flex;align-items:center;justify-content:center}
+.ctrl{display:grid;gap:10px;grid-template-columns:1fr 1fr;margin-bottom:12px}
+.ctrl label{font-size:13px;color:var(--gris);display:block;margin-bottom:4px}
+.ctrl .full{grid-column:1/-1}
+.labels{display:grid;grid-template-columns:repeat(auto-fill,minmax(63mm,1fr));gap:3mm}
+.label{height:42mm;border:1px dashed #8a94a3;background:#fff;display:flex;gap:2mm;padding:2mm;align-items:center;break-inside:avoid;overflow:hidden}
+.label .qr{width:34mm;height:34mm;flex:none}.label .qr svg{width:100%;height:100%;display:block}
+.label .t{min-width:0;flex:1}
+.label .c{font-weight:800;font-size:11pt}
+.label .nm{font-size:8pt;line-height:1.15;max-height:3.6em;overflow:hidden}
+.label .u{font-size:8pt;margin-top:1mm;color:#333}
+.label.est{justify-content:flex-start}.label.est .big{font-size:22pt;font-weight:800;line-height:1}.label.est .k{font-size:8pt;letter-spacing:.1em}
+.muted{color:var(--gris);font-size:14px}
+@media print{
+  body{background:#fff}.noprint{display:none!important}main{max-width:none;padding:0}
+  @page{size:A4;margin:8mm}
+  .labels{grid-template-columns:repeat(3,63mm);gap:2mm;justify-content:center}
+  .label{border:1px dashed #bbb}
+}
+</style>
+</head>
+<body>
+<header class="top noprint">
+  <a class="brand" href="?" id="brand">Catálogo de bodega</a>
+  <span class="nav"><a href="?guia">Guía de inicio</a><a href="?etiquetas">Etiquetas</a></span>
+</header>
+<main id="app"><p class="muted">Cargando…</p></main>
+
+<script>
+/* ============ CONFIGURACIÓN (lo único que normalmente se cambia) ============ */
+const CONFIG = {
+  EMPRESA: "Catálogo de bodega",
+  // Dónde están los datos. Puede ser:
+  //  - un enlace de Google Sheets publicado como CSV (Archivo > Compartir > Publicar en la web > CSV)
+  //  - o un archivo junto a esta página: "productos.csv"
+  PRODUCTOS_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSOdYPMyElEpPryPcFFb8rxlhuLDlbZ39s-sVLXPX1U-ROUr_90lJfdtqpzyRd9yg/pub?gid=859606937&single=true&output=csv",
+  GUIA_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSOdYPMyElEpPryPcFFb8rxlhuLDlbZ39s-sVLXPX1U-ROUr_90lJfdtqpzyRd9yg/pub?gid=1736956383&single=true&output=csv",
+  // Dirección pública de esta página (para los QR). Déjalo vacío para que se detecte solo.
+  BASE_URL: ""
+};
+/* =========================================================================== */
+
+/* Generador de códigos QR (modo byte, nivel de corrección M). Sin dependencias. */
+var QR = (function () {
+  var ECC_PER_BLOCK = [-1,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28];
+  var NUM_BLOCKS    = [-1,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16,17,17,18,20,21,23,25,26,28,29,31,33,35,37,38,40,43,45,47,49];
+  var FORMAT_BITS_M = 0;
+
+  function rawModules(v) {
+    var r = (16 * v + 128) * v + 64;
+    if (v >= 2) { var n = Math.floor(v / 7) + 2; r -= (25 * n - 10) * n - 55; if (v >= 7) r -= 36; }
+    return r;
+  }
+  function dataCodewords(v) { return Math.floor(rawModules(v) / 8) - ECC_PER_BLOCK[v] * NUM_BLOCKS[v]; }
+  function rsMul(x, y) { var z = 0; for (var i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z; }
+  function rsDivisor(deg) {
+    var r = []; for (var i = 0; i < deg - 1; i++) r.push(0); r.push(1);
+    var root = 1;
+    for (i = 0; i < deg; i++) {
+      for (var j = 0; j < r.length; j++) { r[j] = rsMul(r[j], root); if (j + 1 < r.length) r[j] ^= r[j + 1]; }
+      root = rsMul(root, 2);
+    }
+    return r;
+  }
+  function rsRemainder(data, div) {
+    var r = div.map(function () { return 0; });
+    data.forEach(function (b) {
+      var f = b ^ r.shift(); r.push(0);
+      div.forEach(function (c, i) { r[i] ^= rsMul(c, f); });
+    });
+    return r;
+  }
+  function utf8(str) {
+    var s = unescape(encodeURIComponent(str)), out = [];
+    for (var i = 0; i < s.length; i++) out.push(s.charCodeAt(i));
+    return out;
+  }
+  function bit(x, i) { return ((x >>> i) & 1) !== 0; }
+
+  function encode(text) {
+    var bytes = utf8(text), v, cap;
+    for (v = 1; v <= 40; v++) {
+      var ccBits = v < 10 ? 8 : 16;
+      if (4 + ccBits + bytes.length * 8 <= dataCodewords(v) * 8) break;
+    }
+    if (v > 40) throw new Error("Texto demasiado largo para un QR");
+    var bits = [];
+    function put(val, len) { for (var i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); }
+    put(4, 4); put(bytes.length, v < 10 ? 8 : 16);
+    bytes.forEach(function (b) { put(b, 8); });
+    cap = dataCodewords(v) * 8;
+    put(0, Math.min(4, cap - bits.length));
+    put(0, (8 - bits.length % 8) % 8);
+    for (var pad = 0xEC; bits.length < cap; pad ^= 0xEC ^ 0x11) put(pad, 8);
+    var data = [];
+    for (var i = 0; i < bits.length; i += 8) {
+      var b = 0; for (var k = 0; k < 8; k++) b = (b << 1) | bits[i + k]; data.push(b);
+    }
+    // ECC + interleave
+    var nb = NUM_BLOCKS[v], eccLen = ECC_PER_BLOCK[v], raw = Math.floor(rawModules(v) / 8);
+    var nShort = nb - raw % nb, shortLen = Math.floor(raw / nb), blocks = [], div = rsDivisor(eccLen);
+    for (i = 0, k = 0; i < nb; i++) {
+      var dat = data.slice(k, k + shortLen - eccLen + (i < nShort ? 0 : 1)); k += dat.length;
+      var ecc = rsRemainder(dat, div); if (i < nShort) dat.push(0);
+      blocks.push(dat.concat(ecc));
+    }
+    var all = [];
+    for (i = 0; i < blocks[0].length; i++)
+      blocks.forEach(function (bl, j) { if (i !== shortLen - eccLen || j >= nShort) all.push(bl[i]); });
+    return { version: v, codewords: all };
+  }
+
+  function build(version, codewords) {
+    var size = version * 4 + 17, mod = [], fn = [];
+    for (var y = 0; y < size; y++) { mod.push(new Array(size).fill(false)); fn.push(new Array(size).fill(false)); }
+    function setFn(x, y, d) { mod[y][x] = d; fn[y][x] = true; }
+    for (var i = 0; i < size; i++) { setFn(6, i, i % 2 === 0); setFn(i, 6, i % 2 === 0); }
+    function finder(cx, cy) {
+      for (var dy = -4; dy <= 4; dy++) for (var dx = -4; dx <= 4; dx++) {
+        var d = Math.max(Math.abs(dx), Math.abs(dy)), xx = cx + dx, yy = cy + dy;
+        if (xx >= 0 && xx < size && yy >= 0 && yy < size) setFn(xx, yy, d !== 2 && d !== 4);
+      }
+    }
+    finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+    var pos = [];
+    if (version > 1) {
+      var na = Math.floor(version / 7) + 2;
+      var step = version === 32 ? 26 : Math.ceil((version * 4 + 4) / (na * 2 - 2)) * 2;
+      pos = [6]; for (var p = size - 7; pos.length < na; p -= step) pos.splice(1, 0, p);
+    }
+    for (i = 0; i < pos.length; i++) for (var j = 0; j < pos.length; j++) {
+      if ((i === 0 && j === 0) || (i === 0 && j === pos.length - 1) || (i === pos.length - 1 && j === 0)) continue;
+      for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++)
+        setFn(pos[i] + dx, pos[j] + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+    }
+    function formatBits(mask) {
+      var d = (FORMAT_BITS_M << 3) | mask, rem = d;
+      for (var i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+      var bits = ((d << 10) | rem) ^ 0x5412;
+      for (i = 0; i <= 5; i++) setFn(8, i, bit(bits, i));
+      setFn(8, 7, bit(bits, 6)); setFn(8, 8, bit(bits, 7)); setFn(7, 8, bit(bits, 8));
+      for (i = 9; i < 15; i++) setFn(14 - i, 8, bit(bits, i));
+      for (i = 0; i < 8; i++) setFn(size - 1 - i, 8, bit(bits, i));
+      for (i = 8; i < 15; i++) setFn(8, size - 15 + i, bit(bits, i));
+      setFn(8, size - 8, true);
+    }
+    formatBits(0);
+    if (version >= 7) {
+      var rem = version;
+      for (i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1F25);
+      var vb = (version << 12) | rem;
+      for (i = 0; i < 18; i++) { var b = bit(vb, i), a = size - 11 + i % 3, c = Math.floor(i / 3); setFn(a, c, b); setFn(c, a, b); }
+    }
+    // codewords
+    var idx = 0;
+    for (var right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (var vert = 0; vert < size; vert++) for (j = 0; j < 2; j++) {
+        var x = right - j, up = ((right + 1) & 2) === 0, yy = up ? size - 1 - vert : vert;
+        if (!fn[yy][x] && idx < codewords.length * 8) { mod[yy][x] = bit(codewords[idx >>> 3], 7 - (idx & 7)); idx++; }
+      }
+    }
+    function applyMask(m) {
+      for (var y = 0; y < size; y++) for (var x = 0; x < size; x++) {
+        var inv;
+        switch (m) {
+          case 0: inv = (x + y) % 2 === 0; break;
+          case 1: inv = y % 2 === 0; break;
+          case 2: inv = x % 3 === 0; break;
+          case 3: inv = (x + y) % 3 === 0; break;
+          case 4: inv = (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0; break;
+          case 5: inv = x * y % 2 + x * y % 3 === 0; break;
+          case 6: inv = (x * y % 2 + x * y % 3) % 2 === 0; break;
+          default: inv = ((x + y) % 2 + x * y % 3) % 2 === 0;
+        }
+        if (!fn[y][x] && inv) mod[y][x] = !mod[y][x];
+      }
+    }
+    function penalty() {
+      var score = 0, y, x, k;
+      for (var dir = 0; dir < 2; dir++) {
+        for (y = 0; y < size; y++) {
+          var run = 1, line = [];
+          for (x = 0; x < size; x++) line.push(dir ? mod[x][y] : mod[y][x]);
+          for (x = 1; x <= size; x++) {
+            if (x < size && line[x] === line[x - 1]) run++;
+            else { if (run >= 5) score += 3 + (run - 5); run = 1; }
+          }
+          for (x = 0; x + 11 <= size; x++) {
+            var A = true, B = true;
+            var pa = [1,0,1,1,1,0,1,0,0,0,0], pb = [0,0,0,0,1,0,1,1,1,0,1];
+            for (k = 0; k < 11; k++) { var v = line[x + k] ? 1 : 0; if (v !== pa[k]) A = false; if (v !== pb[k]) B = false; }
+            if (A) score += 40; if (B) score += 40;
+          }
+        }
+      }
+      for (y = 0; y < size - 1; y++) for (x = 0; x < size - 1; x++) {
+        var c = mod[y][x];
+        if (c === mod[y][x + 1] && c === mod[y + 1][x] && c === mod[y + 1][x + 1]) score += 3;
+      }
+      var dark = 0; for (y = 0; y < size; y++) for (x = 0; x < size; x++) if (mod[y][x]) dark++;
+      var total = size * size;
+      score += (Math.ceil(Math.abs(dark * 20 - total * 10) / total) - 1) * 10;
+      return score;
+    }
+    var best = 0, bestScore = Infinity;
+    for (var m = 0; m < 8; m++) {
+      applyMask(m); formatBits(m);
+      var s = penalty(); if (s < bestScore) { bestScore = s; best = m; }
+      applyMask(m);
+    }
+    applyMask(best); formatBits(best);
+    return mod;
+  }
+
+  function matrix(text) { var e = encode(text); return build(e.version, e.codewords); }
+  function svg(text, opts) {
+    opts = opts || {};
+    var m = matrix(text), n = m.length, q = opts.quiet == null ? 4 : opts.quiet, d = "";
+    for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) if (m[y][x]) d += "M" + (x + q) + "," + (y + q) + "h1v1h-1z";
+    var s = n + q * 2;
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + s + ' ' + s + '" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="' + d + '" fill="#000"/></svg>';
+  }
+  return { matrix: matrix, svg: svg };
+})();
+
+
+
+const SAMPLE = {"productos": [{"Codigo": "MAT-0001", "Nombre": "Colchón ortopédico resortado doble 140x190", "Categoria": "Producto terminado", "Proveedor": "Fábrica Ejemplo S.A.S.", "Contacto_proveedor": "Ana (ejemplo) - 300 000 0000", "Descripcion": "Colchón de resortes con capa ortopédica y funda gris. Línea de gama media.", "Que_se_hace_con_el": "Se vende a cliente final y distribuidores. Se despacha en su empaque original, sin desempacar.", "Como_identificarlo": "Etiqueta blanca en el costado con la medida (140x190). Funda gris con costura azul.", "Cuidados_almacenamiento": "Guardar en horizontal, máximo 5 apilados, lejos de humedad y del piso.", "Ubicacion": "A-01-1", "Unidad": "Unidad", "Stock_minimo": 4, "Si_se_acaba": "Avisar al coordinador de inventarios y pedir al proveedor (entrega aprox. 8 días).", "Foto": ""}, {"Codigo": "MAT-0002", "Nombre": "Colchón de espuma sencillo 100x190", "Categoria": "Producto terminado", "Proveedor": "Fábrica Ejemplo S.A.S.", "Contacto_proveedor": "Ana (ejemplo) - 300 000 0000", "Descripcion": "Colchón de espuma de alta densidad, funda blanca. Línea económica.", "Que_se_hace_con_el": "Se vende a cliente final. Se despacha enrollado o en caja según el pedido.", "Como_identificarlo": "Etiqueta amarilla con la medida (100x190). Funda blanca lisa.", "Cuidados_almacenamiento": "Máximo 6 apilados. No dejar objetos pesados encima.", "Ubicacion": "A-01-2", "Unidad": "Unidad", "Stock_minimo": 6, "Si_se_acaba": "Avisar al coordinador y pedir al proveedor.", "Foto": ""}, {"Codigo": "BAS-0001", "Nombre": "Base cama para colchón doble", "Categoria": "Base / mueble", "Proveedor": "Maderas Ejemplo Ltda.", "Contacto_proveedor": "Luis (ejemplo) - 310 000 0000", "Descripcion": "Base en madera con tela, para colchón doble 140x190.", "Que_se_hace_con_el": "Se vende junto al colchón o por separado. Se despacha desarmada en caja.", "Como_identificarlo": "Caja de cartón café con etiqueta 'Base doble'.", "Cuidados_almacenamiento": "Guardar en horizontal. No apilar más de 3 cajas.", "Ubicacion": "A-02-1", "Unidad": "Unidad", "Stock_minimo": 3, "Si_se_acaba": "Avisar al coordinador. Hacer pedido a Maderas Ejemplo.", "Foto": ""}, {"Codigo": "ALM-0001", "Nombre": "Almohada viscoelástica", "Categoria": "Accesorio", "Proveedor": "Textiles Ejemplo S.A.", "Contacto_proveedor": "Marta (ejemplo) - 320 000 0000", "Descripcion": "Almohada de espuma viscoelástica con funda lavable.", "Que_se_hace_con_el": "Se vende suelta o como complemento del colchón. Se despacha en bolsa individual.", "Como_identificarlo": "Bolsa transparente con etiqueta azul 'Visco'.", "Cuidados_almacenamiento": "Mantener seca. No comprimir por más de 24 horas.", "Ubicacion": "B-01-3", "Unidad": "Unidad", "Stock_minimo": 20, "Si_se_acaba": "Avisar al coordinador. Pedido semanal a Textiles Ejemplo.", "Foto": ""}, {"Codigo": "PRO-0001", "Nombre": "Protector de colchón impermeable doble", "Categoria": "Accesorio", "Proveedor": "Textiles Ejemplo S.A.", "Contacto_proveedor": "Marta (ejemplo) - 320 000 0000", "Descripcion": "Protector impermeable ajustable, medida doble.", "Que_se_hace_con_el": "Se vende como complemento. Va en bolsa plástica.", "Como_identificarlo": "Bolsa con etiqueta verde y la palabra 'Doble'.", "Cuidados_almacenamiento": "Guardar plegado en estante, lejos de la humedad.", "Ubicacion": "B-02-1", "Unidad": "Unidad", "Stock_minimo": 10, "Si_se_acaba": "Avisar al coordinador.", "Foto": ""}, {"Codigo": "EMP-0001", "Nombre": "Rollo de plástico de embalaje", "Categoria": "Insumo de empaque", "Proveedor": "Empaques Ejemplo", "Contacto_proveedor": "Pedro (ejemplo) - 315 000 0000", "Descripcion": "Rollo de plástico transparente para forrar colchones antes del despacho.", "Que_se_hace_con_el": "Se usa en la zona de despacho para proteger cada colchón del polvo y la humedad. No se vende.", "Como_identificarlo": "Rollo transparente grueso, con tubo de cartón.", "Cuidados_almacenamiento": "Guardar de pie, cubierto, lejos de objetos filosos.", "Ubicacion": "C-01-1", "Unidad": "Rollo", "Stock_minimo": 5, "Si_se_acaba": "Avisar de inmediato: sin plástico no se puede despachar.", "Foto": ""}], "guia": [{"Orden": 1, "Titulo": "Conoce la bodega", "Texto": "La bodega se divide en zonas (A, B, C...). Cada estante tiene un código QR: escanéalo con la cámara del celular y verás todo lo que hay en ese estante."}, {"Orden": 2, "Titulo": "Identifica cualquier producto", "Texto": "Cada producto tiene un QR. Al escanearlo ves su nombre, foto, quién lo vende, para qué sirve y cómo guardarlo. Si tienes dudas, lee 'Qué se hace con él'."}, {"Orden": 3, "Titulo": "Recibir mercancía", "Texto": "Compara lo que llega con la orden de compra. Cuenta las unidades, revisa daños y toma fotos si hay novedades. Pega el QR del producto y guárdalo en su ubicación."}, {"Orden": 4, "Titulo": "Despachar mercancía", "Texto": "Alista el pedido, escanea cada producto para confirmar que es el correcto, empácalo y toma una foto antes de cargar. Entrega al transportador y registra la salida."}, {"Orden": 5, "Titulo": "Si falta algo o no está en el catálogo", "Texto": "No muevas ni inventes registros. Avisa al coordinador de inventarios para que lo agregue al catálogo."}, {"Orden": 6, "Titulo": "A quién llamar", "Texto": "Coordinador de inventarios: (escribe aquí nombre y teléfono). Gerencia: (escribe aquí nombre y teléfono)."}]};
+const COLS = ["Codigo","Nombre","Categoria","Proveedor","Contacto_proveedor","Descripcion","Que_se_hace_con_el","Como_identificarlo","Cuidados_almacenamiento","Ubicacion","Unidad","Stock_minimo","Si_se_acaba","Foto"];
+const app = document.getElementById("app");
+let DEMO = false;
+
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function parseCSV(text){
+  text = text.replace(/^﻿/, "");
+  const first = text.split(/\r?\n/)[0] || "";
+  const d = (first.split(";").length > first.split(",").length) ? ";" : ",";
+  const rows=[]; let r=[], f="", q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){f+='"';i++;} else q=false; } else f+=c; }
+    else if(c==='"') q=true;
+    else if(c===d){ r.push(f); f=""; }
+    else if(c==="\n"||c==="\r"){ if(c==="\r"&&text[i+1]==="\n") i++; r.push(f); f=""; rows.push(r); r=[]; }
+    else f+=c;
+  }
+  if(f!==""||r.length){ r.push(f); rows.push(r); }
+  return rows.filter(x=>x.some(v=>String(v).trim()!==""));
+}
+async function getText(url){
+  const sep = url.includes("?") ? "&" : "?";
+  const res = await fetch(url + sep + "t=" + Date.now(), {cache:"no-store"});
+  if(!res.ok) throw new Error(res.status);
+  return res.text();
+}
+async function loadData(){
+  let productos, guia;
+  try{
+    const rows = parseCSV(await getText(CONFIG.PRODUCTOS_URL)).slice(1);
+    productos = rows.map(r=>{const o={}; COLS.forEach((k,i)=>o[k]=(r[i]||"").trim()); return o;}).filter(p=>p.Codigo);
+    if(!productos.length) throw new Error("vacío");
+  }catch(e){ DEMO = true; productos = SAMPLE.productos; }
+  try{
+    const rows = parseCSV(await getText(CONFIG.GUIA_URL)).slice(1);
+    guia = rows.map(r=>({Orden:parseFloat(r[0])||0,Titulo:(r[1]||"").trim(),Texto:(r[2]||"").trim()})).filter(g=>g.Titulo||g.Texto).sort((a,b)=>a.Orden-b.Orden);
+    if(!guia.length) throw new Error("vacío");
+  }catch(e){ guia = SAMPLE.guia; }
+  return {productos, guia};
+}
+
+function shelfOf(u){ return String(u||"").trim().toUpperCase().split("-").slice(0,2).join("-"); }
+function baseUrl(){
+  if(CONFIG.BASE_URL) return CONFIG.BASE_URL;
+  return location.origin==="null" ? location.href.split(/[?#]/)[0] : location.origin + location.pathname;
+}
+function fotoUrl(p){
+  let f = (p.Foto||"").trim();
+  if(!f) return "fotos/" + encodeURIComponent(p.Codigo) + ".jpg";
+  const m = f.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/);
+  if(m) return "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w1000";
+  return f;
+}
+const PH = '<div class="photo-ph"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg>Sin foto</div>';
+window.imgFail = function(img){ const big=img.classList.contains("photo"); const ph=document.createElement("div"); ph.innerHTML=big?PH:'<div class="th"></div>'; img.replaceWith(ph.firstChild); };
+function linkPhones(txt){
+  return esc(txt).replace(/(\+?\d[\d\s]{6,}\d)/g, m=>'<a href="tel:'+m.replace(/\s/g,"")+'">'+m+'</a>');
+}
+function banner(){ return DEMO ? '<div class="banner noprint">Estás viendo <b>datos de ejemplo</b>. Para usar tus productos, publica tu hoja y pega el enlace en <code>PRODUCTOS_URL</code>.</div>' : ""; }
+
+function section(titulo, texto, cls){
+  if(!texto) return "";
+  return '<div class="card '+(cls||"")+'"><h3>'+esc(titulo)+'</h3><p>'+texto+'</p></div>';
+}
+
+function viewFicha(code, D){
+  const p = D.productos.find(x=>x.Codigo.toUpperCase()===code.toUpperCase());
+  if(!p) return banner()+'<div class="card"><h1>No encontramos "'+esc(code)+'"</h1><p>Este código no está en el catálogo. Avisa al coordinador de inventarios para que lo agregue.</p></div><a class="btn" href="?">Ver catálogo</a>';
+  document.title = p.Nombre + " · " + CONFIG.EMPRESA;
+  const sh = shelfOf(p.Ubicacion);
+  return banner() +
+    '<img class="photo" src="'+esc(fotoUrl(p))+'" alt="'+esc(p.Nombre)+'" onerror="imgFail(this)">' +
+    '<h1>'+esc(p.Nombre)+'</h1>' +
+    '<div class="chips"><span class="chip code">'+esc(p.Codigo)+'</span>' +
+      (p.Categoria?'<span class="chip">'+esc(p.Categoria)+'</span>':'') +
+      (p.Ubicacion?'<a class="chip loc" href="?z='+encodeURIComponent(sh)+'">📍 '+esc(p.Ubicacion)+'</a>':'') + '</div>' +
+    section("¿Qué es?", esc(p.Descripcion)) +
+    section("¿Qué se hace con él?", esc(p.Que_se_hace_con_el)) +
+    section("Cómo identificarlo", esc(p.Como_identificarlo)) +
+    section("Cuidados y almacenamiento", esc(p.Cuidados_almacenamiento)) +
+    section("Proveedor (a quién se lo compramos)", esc(p.Proveedor) + (p.Contacto_proveedor?"<br>"+linkPhones(p.Contacto_proveedor):"")) +
+    section("Si se acaba", esc(p.Si_se_acaba) + (p.Stock_minimo?"<br><b>Stock mínimo:</b> "+esc(p.Stock_minimo)+" "+esc((p.Unidad||"").toLowerCase()):""), "alert") +
+    '<p class="noprint">'+(p.Ubicacion?'<a class="btn" href="?z='+encodeURIComponent(sh)+'">Ver estante '+esc(sh)+'</a>':'')+'<a class="btn sec" href="?">Catálogo</a><a class="btn sec" href="?guia">Guía de inicio</a></p>';
+}
+
+function rowHtml(p){
+  return '<a class="row" href="?c='+encodeURIComponent(p.Codigo)+'"><img src="'+esc(fotoUrl(p))+'" alt="" loading="lazy" onerror="imgFail(this)"><span><b>'+esc(p.Nombre)+'</b><small>'+esc(p.Codigo)+(p.Ubicacion?' · 📍 '+esc(p.Ubicacion):'')+'</small></span></a>';
+}
+function viewHome(D){
+  const zonas = [...new Set(D.productos.map(p=>shelfOf(p.Ubicacion)).filter(Boolean))].sort();
+  return banner() +
+    '<input type="search" id="q" placeholder="Buscar producto, código, proveedor…" autocomplete="off">' +
+    '<div class="chips" style="margin:12px 0">'+zonas.map(z=>'<a class="chip loc" href="?z='+encodeURIComponent(z)+'">'+esc(z)+'</a>').join("")+'</div>' +
+    '<p class="muted" id="cnt"></p><div id="list"></div>';
+}
+function wireHome(D){
+  const q=document.getElementById("q"), list=document.getElementById("list"), cnt=document.getElementById("cnt");
+  const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+  function draw(){
+    const t=norm(q.value.trim());
+    const f=D.productos.filter(p=>!t||norm([p.Codigo,p.Nombre,p.Categoria,p.Proveedor,p.Descripcion,p.Ubicacion].join(" ")).includes(t));
+    cnt.textContent=f.length+" producto"+(f.length===1?"":"s");
+    list.innerHTML=f.map(rowHtml).join("");
+  }
+  q.addEventListener("input",draw); draw();
+}
+function viewZona(z, D){
+  const Z=z.toUpperCase();
+  const items=D.productos.filter(p=>{const u=String(p.Ubicacion).toUpperCase(); return u===Z||u.startsWith(Z+"-");});
+  document.title="Estante "+Z;
+  return banner()+'<h1>Estante '+esc(Z)+'</h1><p class="muted">'+items.length+' producto'+(items.length===1?"":"s")+' en este estante. Toca uno para ver su ficha.</p>' +
+    (items.length?items.map(rowHtml).join(""):'<div class="card"><p>No hay productos registrados en este estante.</p></div>') +
+    '<p class="noprint"><a class="btn sec" href="?">Catálogo</a></p>';
+}
+function viewGuia(D){
+  document.title="Guía de inicio";
+  return banner()+'<h1>Guía de inicio</h1><p class="muted">Si eres nuevo en la bodega, empieza aquí.</p>' +
+    D.guia.map((g,i)=>'<div class="card step"><div class="n">'+(i+1)+'</div><div><h3 style="font-size:16px;text-transform:none;letter-spacing:0;color:var(--texto);margin-bottom:2px">'+esc(g.Titulo)+'</h3><p>'+esc(g.Texto)+'</p></div></div>').join("") +
+    '<p class="noprint"><a class="btn" href="?">Ir al catálogo</a></p>';
+}
+
+function viewEtiquetas(D){
+  document.title="Etiquetas QR";
+  const zonas=[...new Set(D.productos.map(p=>shelfOf(p.Ubicacion)).filter(Boolean))].sort();
+  const warn = location.protocol==="file:" ? '<div class="banner noprint">Esta página está abierta desde un archivo. Escribe abajo la dirección pública donde vas a publicarla, o los QR no funcionarán en otros celulares.</div>' : "";
+  return banner()+warn+
+    '<div class="noprint"><h1>Etiquetas QR</h1><div class="ctrl">' +
+    '<div class="full"><label>Dirección pública de esta página</label><input type="text" id="base" value="'+esc(baseUrl())+'"></div>' +
+    '<div><label>Qué imprimir</label><select id="tipo"><option value="p">Productos</option><option value="e">Estantes</option></select></div>' +
+    '<div><label>Estante</label><select id="zona"><option value="">Todos</option>'+zonas.map(z=>'<option>'+esc(z)+'</option>').join("")+'</select></div>' +
+    '</div><button class="btn" id="print">Imprimir / guardar PDF</button><p class="muted">Tamaño de etiqueta 6,3 × 4,2 cm (3 columnas por hoja A4). Usa papel adhesivo y cubre con cinta transparente para que dure.</p></div>' +
+    '<div class="labels" id="labels"></div>';
+}
+function wireEtiquetas(D){
+  const base=document.getElementById("base"), tipo=document.getElementById("tipo"), zona=document.getElementById("zona"), box=document.getElementById("labels");
+  function link(qs){ const b=base.value.trim().replace(/[?#].*$/,""); return b+qs; }
+  function draw(){
+    let html="";
+    if(tipo.value==="p"){
+      D.productos.filter(p=>!zona.value||shelfOf(p.Ubicacion)===zona.value).forEach(p=>{
+        html+='<div class="label"><div class="qr">'+QR.svg(link("?c="+encodeURIComponent(p.Codigo)),{quiet:2})+'</div><div class="t"><div class="c">'+esc(p.Codigo)+'</div><div class="nm">'+esc(p.Nombre)+'</div><div class="u">'+(p.Ubicacion?"📍 "+esc(p.Ubicacion):"")+'</div></div></div>';
+      });
+    } else {
+      const zs=[...new Set(D.productos.map(p=>shelfOf(p.Ubicacion)).filter(Boolean))].sort().filter(z=>!zona.value||z===zona.value);
+      zs.forEach(z=>{
+        const n=D.productos.filter(p=>shelfOf(p.Ubicacion)===z).length;
+        html+='<div class="label est"><div class="qr">'+QR.svg(link("?z="+encodeURIComponent(z)),{quiet:2})+'</div><div class="t"><div class="k">ESTANTE</div><div class="big">'+esc(z)+'</div><div class="u">'+n+' producto'+(n===1?"":"s")+'</div></div></div>';
+      });
+    }
+    box.innerHTML=html||'<p class="muted">No hay nada para imprimir con ese filtro.</p>';
+  }
+  [base,tipo,zona].forEach(el=>el.addEventListener("input",draw));
+  document.getElementById("print").addEventListener("click",()=>window.print());
+  draw();
+}
+
+(async function main(){
+  document.getElementById("brand").textContent = CONFIG.EMPRESA;
+  const P = new URLSearchParams(location.search);
+  let D;
+  try{ D = await loadData(); }catch(e){ app.innerHTML='<div class="card"><p>No se pudo cargar el catálogo. Revisa tu conexión e intenta de nuevo.</p></div>'; return; }
+  try{
+    if(P.has("c")) app.innerHTML=viewFicha(P.get("c"),D);
+    else if(P.has("z")) app.innerHTML=viewZona(P.get("z"),D);
+    else if(P.has("guia")) app.innerHTML=viewGuia(D);
+    else if(P.has("etiquetas")){ app.innerHTML=viewEtiquetas(D); wireEtiquetas(D); }
+    else { app.innerHTML=viewHome(D); wireHome(D); }
+  }catch(e){ app.innerHTML='<div class="card"><p>Ocurrió un error al mostrar esta página.</p></div>'; console.error(e); }
+})();
+</script>
+</body>
+</html>
