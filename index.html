@@ -60,18 +60,21 @@ input[type=search],input[type=text],select{width:100%;padding:12px 14px;border:1
 </header>
 <main id="app"><p class="muted">Cargando…</p></main>
 
+<script src="config.js"></script>
 <script>
 /* ============ CONFIGURACIÓN (lo único que normalmente se cambia) ============ */
-const CONFIG = {
+const CONFIG = Object.assign({
   EMPRESA: "Catálogo de bodega",
-  // Dónde están los datos. Puede ser:
-  //  - un enlace de Google Sheets publicado como CSV (Archivo > Compartir > Publicar en la web > CSV)
-  //  - o un archivo junto a esta página: "productos.csv"
-  PRODUCTOS_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSOdYPMyElEpPryPcFFb8rxlhuLDlbZ39s-sVLXPX1U-ROUr_90lJfdtqpzyRd9yg/pub?gid=859606937&single=true&output=csv",
-  GUIA_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSOdYPMyElEpPryPcFFb8rxlhuLDlbZ39s-sVLXPX1U-ROUr_90lJfdtqpzyRd9yg/pub?gid=1736956383&single=true&output=csv",
-  // Dirección pública de esta página (para los QR). Déjalo vacío para que se detecte solo.
+  // Lectura rápida desde Google Sheets (necesita que la hoja esté compartida: "Cualquier persona con el enlace - Lector")
+  SHEET_ID: "",          // el código largo que aparece en la dirección de tu hoja: /spreadsheets/d/ESTE_CODIGO/edit
+  GID_PRODUCTOS: "0",    // número después de gid= en la pestaña Productos
+  GID_GUIA: "",          // número después de gid= en la pestaña Guia de inicio
+  // Respaldo (se usa si la lectura rápida falla): enlace publicado como CSV, o archivo junto a la página
+  PRODUCTOS_URL: "productos.csv",
+  GUIA_URL: "guia.csv",
+  // Dirección pública de esta página (para los QR). Vacío = se detecta sola.
   BASE_URL: ""
-};
+}, window.CONFIG_USER || {});
 /* =========================================================================== */
 
 /* Generador de códigos QR (modo byte, nivel de corrección M). Sin dependencias. */
@@ -283,21 +286,31 @@ function parseCSV(text){
   if(f!==""||r.length){ r.push(f); rows.push(r); }
   return rows.filter(x=>x.some(v=>String(v).trim()!==""));
 }
-async function getText(url){
+async function getText(url, ms){
   const sep = url.includes("?") ? "&" : "?";
-  const res = await fetch(url + sep + "t=" + Date.now(), {cache:"no-store"});
-  if(!res.ok) throw new Error(res.status);
-  return res.text();
+  const ctl = new AbortController(); const to = setTimeout(()=>ctl.abort(), ms||8000);
+  try{
+    const res = await fetch(url + sep + "t=" + Date.now(), {cache:"no-store", signal:ctl.signal});
+    if(!res.ok) throw new Error(res.status);
+    const txt = await res.text();
+    if(/^\s*</.test(txt)) throw new Error("no es CSV");
+    return txt;
+  } finally { clearTimeout(to); }
+}
+function gviz(gid){ return "https://docs.google.com/spreadsheets/d/"+CONFIG.SHEET_ID+"/gviz/tq?tqx=out:csv&headers=1&gid="+gid; }
+async function getRows(live, fallback){
+  if(live){ try{ const r=parseCSV(await getText(live, 6000)).slice(1); if(r.length) return r; }catch(e){} }
+  return parseCSV(await getText(fallback)).slice(1);
 }
 async function loadData(){
   let productos, guia;
   try{
-    const rows = parseCSV(await getText(CONFIG.PRODUCTOS_URL)).slice(1);
+    const rows = await getRows(CONFIG.SHEET_ID ? gviz(CONFIG.GID_PRODUCTOS) : "", CONFIG.PRODUCTOS_URL);
     productos = rows.map(r=>{const o={}; COLS.forEach((k,i)=>o[k]=(r[i]||"").trim()); return o;}).filter(p=>p.Codigo);
     if(!productos.length) throw new Error("vacío");
   }catch(e){ DEMO = true; productos = SAMPLE.productos; }
   try{
-    const rows = parseCSV(await getText(CONFIG.GUIA_URL)).slice(1);
+    const rows = await getRows(CONFIG.SHEET_ID && CONFIG.GID_GUIA ? gviz(CONFIG.GID_GUIA) : "", CONFIG.GUIA_URL);
     guia = rows.map(r=>({Orden:parseFloat(r[0])||0,Titulo:(r[1]||"").trim(),Texto:(r[2]||"").trim()})).filter(g=>g.Titulo||g.Texto).sort((a,b)=>a.Orden-b.Orden);
     if(!guia.length) throw new Error("vacío");
   }catch(e){ guia = SAMPLE.guia; }
